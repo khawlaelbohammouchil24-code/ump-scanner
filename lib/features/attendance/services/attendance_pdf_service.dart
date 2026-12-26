@@ -1,0 +1,46 @@
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+import '../../../shared/models/attendance_record.dart';
+
+class AttendancePdfService {
+  Future<void> exportAttendance({
+    required String sessionId,
+    required List<AttendanceRecord> records,
+  }) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.MultiPage(
+        build: (context) => [
+          pw.Text(
+            'Attendance Report',
+            style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 10),
+          pw.Text('Session ID: $sessionId'),
+          pw.Text('Total students: ${records.length}'),
+          pw.SizedBox(height: 20),
+          if (records.isEmpty)
+            pw.Text('No attendance records available.')
+          else
+            pw.TableHelper.fromTextArray(
+              headers: ['Student ID', 'Attendance Date', 'Attendance Time'],
+              data: records.map((record) {
+                final time = record.attendanceTime;
+
+                return [
+                  record.studentId,
+                  '${time.day}/${time.month}/${time.year}',
+                  '${time.hour.toString().padLeft(2, '0')}:'
+                      '${time.minute.toString().padLeft(2, '0')}',
+                ];
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+
+    await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+  }
+}
