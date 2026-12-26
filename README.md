@@ -70,3 +70,7 @@ UMP SCANNER est une application mobile visant à digitaliser et à simplifier la
 En phase de conception et de validation.
 
 Le développement débutera après validation de la proposition et des choix techniques par l'encadrant.
+
+## 📄 Project Documentation
+
+[View the Cahier des Charges](docs/Cahier%20des%20charges.pdf)
