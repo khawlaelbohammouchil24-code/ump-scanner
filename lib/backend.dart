@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart' show FirebaseApp;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -5,12 +6,29 @@ import 'package:material_ui/material_ui.dart';
 
 typedef Data = Map<String, dynamic>;
 typedef Row = QueryDocumentSnapshot<Data>;
-String get uid => FirebaseAuth.instance.currentUser!.uid;
-FirebaseFirestore get db => FirebaseFirestore.instance;
+String get uid => account.currentUser!.uid;
+late final FirebaseFirestore db;
+late final FirebaseAuth account;
+late final FirebaseFunctions functions;
+const localDemo = bool.fromEnvironment('UMP_DEMO');
+Future<void> connectBackend(FirebaseApp app) async {
+  account = FirebaseAuth.instanceFor(app: app);
+  db = FirebaseFirestore.instanceFor(app: app);
+  functions = FirebaseFunctions.instanceFor(app: app);
+  if (localDemo) {
+    const host = '127.0.0.1';
+    await account.useAuthEmulator(host, 9099, automaticHostMapping: false);
+    db.useFirestoreEmulator(host, 8080, automaticHostMapping: false);
+    functions.useFunctionsEmulator(host, 5001, automaticHostMapping: false);
+    await account.signOut();
+  }
+}
+
 Future<Data> api(String op, [Data args = const {}]) async {
-  final result = await FirebaseFunctions.instance
-      .httpsCallable('attendanceApi')
-      .call({'op': op, ...args});
+  final result = await functions.httpsCallable('attendanceApi').call({
+    'op': op,
+    ...args,
+  });
   return Data.from(result.data as Map);
 }
 
@@ -43,7 +61,7 @@ void notice(BuildContext context, Object error) {
 
 Widget logout() => IconButton(
   tooltip: 'Sign out',
-  onPressed: () => FirebaseAuth.instance.signOut(),
+  onPressed: () => account.signOut(),
   icon: const Icon(Icons.logout),
 );
 Widget rows(Query<Data> query, Widget Function(List<Row>) render) =>

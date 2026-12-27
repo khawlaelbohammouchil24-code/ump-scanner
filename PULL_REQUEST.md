@@ -24,6 +24,8 @@ The implementation keeps the screen flow and blue Material styling. It replaces 
 - Android debug build attempted and blocked by missing Android SDK. Native configuration also requires the project’s Google Services file. iOS unbuilt.
 - Web debug compilation passed without live Firebase values. This checks compilation only.
 
-## Before the demonstration
+- The local demo web build compiled. The separate demo/check.js HTTP test passed against Auth, Functions and Firestore emulators, including password sign-in, access control, distance, actual 15-second expiration, QR renewal, duplicate rejection and closure. The Windows launcher and physical devices remain untested. See LOCAL_DEMO.md for rehearsal without billing.
+
+## Before a live Firebase demonstration
 
 Register the client apps, enable email/password, create the database, approve billing and deploy rules and the callable. Provision a teacher and assign a student to the same group. Verify real sign-in, GPS, camera, expiry, PDF printing and restart on two devices. Student GPS can be spoofed. The radius is a proximity check, not proof of presence. Review institutional privacy and retention requirements before using real records.

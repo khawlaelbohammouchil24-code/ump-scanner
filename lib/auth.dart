@@ -10,7 +10,7 @@ class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
-    stream: FirebaseAuth.instance.authStateChanges(),
+    stream: account.authStateChanges(),
     builder: (context, state) {
       if (state.connectionState == ConnectionState.waiting) {
         return const Center(child: CircularProgressIndicator());
@@ -68,7 +68,7 @@ class _LoginState extends State<Login> {
       error = '';
     });
     try {
-      final auth = FirebaseAuth.instance;
+      final auth = account;
       if (create) {
         await auth.createUserWithEmailAndPassword(
           email: email.trim(),

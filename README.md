@@ -78,3 +78,7 @@ Le développement débutera après validation de la proposition et des choix tec
 ## Integration Firebase · firebase-backend
 
 The design-stage status above describes the original proposal. This branch connects the screens to Firebase. Start with [Firebase setup and demo](FIREBASE_SETUP.md), then see [backend explanation and schema](BACKEND_EXPLANATION.md) and [integration report](PULL_REQUEST.md). Deployment and physical-device checks remain necessary.
+
+### Rehearse without billing
+
+See [Local demo](LOCAL_DEMO.md) for the Windows launcher, disposable teacher and student profiles and an automated server check. The emulator mode requires an explicit UMP_DEMO flag. Ordinary builds continue to use your Firebase configuration.
