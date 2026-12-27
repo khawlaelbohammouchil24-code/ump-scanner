@@ -74,3 +74,7 @@ Le développement débutera après validation de la proposition et des choix tec
 ## 📄 Project Documentation
 
 [View the Cahier des Charges](docs/CAHIER%20DES%20CHARGES.pdf)
+
+## Integration Firebase · firebase-backend
+
+The design-stage status above describes the original proposal. This branch connects the screens to Firebase. Start with [Firebase setup and demo](FIREBASE_SETUP.md), then see [backend explanation and schema](BACKEND_EXPLANATION.md) and [integration report](PULL_REQUEST.md). Deployment and physical-device checks remain necessary.
