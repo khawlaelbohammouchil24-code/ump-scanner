@@ -89,6 +89,22 @@ test("cross-device workflow, concurrent scans and Firestore permissions", async 
     ),
   );
   assert.equal(list.size, 1);
+  const history = await getDocs(
+    query(collection(student, "attendance"), where("student", "==", "s")),
+  );
+  assert.equal(history.size, 1);
+  assert.equal(history.docs[0].data().session, id);
+  await assertFails(getDocs(collection(student, "attendance")));
+  await assertFails(getDoc(doc(student, "users/t")));
+  await assertFails(getDoc(doc(teacher, "tokens/" + id)));
+  await assertFails(getDoc(doc(student, "sessions/" + id)));
+  const courseId = courses.docs[0].id;
+  await assert.rejects(call("other", "archive", { id: courseId }));
+  await call("t", "archive", { id: courseId });
+  await assert.rejects(
+    call("t", "start", { id: courseId, ...pos, minutes: 5, radius: 50 }),
+    /unavailable/,
+  );
   await call("t", "stop", { id });
   await assert.rejects(scan(), /closed/);
 });

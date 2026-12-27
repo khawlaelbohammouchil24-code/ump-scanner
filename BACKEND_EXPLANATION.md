@@ -34,3 +34,13 @@ Users share a collection because they use the same login. A group is a case-sens
 **Can someone cheat?** A forwarded photo can work briefly. GPS comes from a device and can be spoofed, including the teacher’s location. Neither proves physical presence. Poor indoor reception or network delay can also reject honest scans. Retry with a fresh QR. A larger radius reduces precision.
 
 **What would you improve for production?** Verify university identities, enforce App Check and rate limits, define data retention, restrict administrator access, review offline caching on shared phones and test real device behaviour. A student changing groups keeps personal history. Removing a teacher group blocks new sessions for it but does not revoke historical ownership.
+
+## Présentation orale de Khawla (une minute)
+
+« Mon travail consiste à relier les écrans de mes coéquipiers à Firebase. Après la connexion, Authentication fournit un identifiant unique. Avec cet identifiant, Firestore retrouve le rôle et le groupe. Un étudiant ne peut donc pas se déclarer enseignant en modifiant son écran.
+
+Quand le professeur démarre une séance, le serveur crée un code valable au maximum quinze secondes. Lors du scan, il vérifie le groupe, la séance, la validité du code et la distance. Il utilise la position pour calculer cette distance sans enregistrer les coordonnées de l’étudiant.
+
+Chaque présence a une clé composée de la séance et de l’identifiant étudiant. Même si deux demandes arrivent en même temps, une seule écriture réussit. Le professeur voit alors la liste se mettre à jour et peut exporter un PDF. Pour cette démonstration, la fonction tourne sur mon ordinateur avec les émulateurs Firebase. »
+
+**Limite à expliquer** — Le GPS dépend du téléphone et peut être imprécis ou simulé. Le nombre affiché correspond aux présences validées. Pour calculer un taux d’absence, il faudrait aussi connaître l’effectif inscrit.

@@ -67,7 +67,7 @@ exports.attendanceApi = onCall(async ({ auth, data }) => {
       const { minutes, radius, lat, lng } = data;
       coordinates(data);
       check(
-        profile.groups?.includes(course.group),
+        Array.isArray(profile.groups) && profile.groups.includes(course.group),
         "Group no longer assigned.",
       );
       check(

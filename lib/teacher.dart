@@ -56,7 +56,7 @@ class _TeacherState extends State<Teacher> {
             onChanged: (v) => setState(() => group = v),
           ),
           FilledButton(
-            onPressed: busy || group == null
+            onPressed: busy || !widget.groups.contains(group)
                 ? null
                 : () => change('course', {'module': module, 'group': group}),
             child: const Text('Add course'),

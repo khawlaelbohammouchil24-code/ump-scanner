@@ -20,7 +20,7 @@ Future<void> connectBackend(FirebaseApp app) async {
     await account.useAuthEmulator(host, 9099, automaticHostMapping: false);
     db.useFirestoreEmulator(host, 8080, automaticHostMapping: false);
     functions.useFunctionsEmulator(host, 5001, automaticHostMapping: false);
-    await account.signOut();
+    // Keep Firebase authentication across reloads of the same demo.
   }
 }
 

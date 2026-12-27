@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
@@ -5,6 +7,14 @@ import '../../../shared/models/attendance_record.dart';
 
 class AttendancePdfService {
   Future<void> exportAttendance({
+    required String sessionId,
+    required List<AttendanceRecord> records,
+  }) async {
+    final bytes = await buildReport(sessionId: sessionId, records: records);
+    await Printing.layoutPdf(onLayout: (_) async => bytes);
+  }
+
+  Future<Uint8List> buildReport({
     required String sessionId,
     required List<AttendanceRecord> records,
   }) async {
@@ -47,6 +57,6 @@ class AttendancePdfService {
       ),
     );
 
-    await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+    return pdf.save();
   }
 }

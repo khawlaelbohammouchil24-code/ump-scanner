@@ -237,7 +237,7 @@ class _GenerateQrScreenState extends State<GenerateQrScreen> {
                   'Your current GPS location will be the classroom centre.',
                 ),
                 TextFormField(
-                  initialValue: '60',
+                  initialValue: minutes?.toString(),
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Duration (1–240 minutes)',
