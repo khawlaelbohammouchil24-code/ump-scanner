@@ -1,30 +1,33 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:qr_attendance/main.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:qr_attendance/auth.dart';
+import 'package:qr_attendance/backend.dart';
+import 'package:qr_attendance/features/qr_code/services/qr_validation_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const QRAttendanceApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Registration exposes no teacher selector and hides password', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: Login()));
+    expect(find.text('Create student account'), findsOneWidget);
+    expect(find.textContaining('teacher'), findsNothing);
+    expect(
+      tester.widgetList<TextField>(find.byType(TextField)).last.obscureText,
+      isTrue,
+    );
+  });
+  test('Wrong credentials do not reveal account existence', () {
+    expect(
+      friendly(FirebaseAuthException(code: 'user-not-found')),
+      friendly(FirebaseAuthException(code: 'wrong-password')),
+    );
+  });
+  test('Reject old local QR and malformed codes', () {
+    expect(QrValidationService.hasValidFormat('123:456'), isFalse);
+    expect(
+      QrValidationService.hasValidFormat('${"a" * 20}:${"b" * 48}'),
+      isTrue,
+    );
   });
 }

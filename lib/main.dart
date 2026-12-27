@@ -1,8 +1,23 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'features/qr_code/screens/generate_qr_screen.dart';
+import 'auth.dart';
 
-void main() {
+import 'package:firebase_core/firebase_core.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: kIsWeb
+        ? const FirebaseOptions(
+            apiKey: String.fromEnvironment('apiKey'),
+            appId: String.fromEnvironment('appId'),
+            messagingSenderId: String.fromEnvironment('messagingSenderId'),
+            projectId: String.fromEnvironment('projectId'),
+            authDomain: String.fromEnvironment('authDomain'),
+          )
+        : null,
+  );
   runApp(const QRAttendanceApp());
 }
 
@@ -18,7 +33,7 @@ class QRAttendanceApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const GenerateQrScreen(),
+      home: const AuthGate(),
     );
   }
 }

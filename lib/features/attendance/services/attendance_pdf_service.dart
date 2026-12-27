@@ -25,11 +25,17 @@ class AttendancePdfService {
             pw.Text('No attendance records available.')
           else
             pw.TableHelper.fromTextArray(
-              headers: ['Student ID', 'Attendance Date', 'Attendance Time'],
+              headers: [
+                'Student',
+                'Student ID',
+                'Attendance Date',
+                'Attendance Time',
+              ],
               data: records.map((record) {
                 final time = record.attendanceTime;
 
                 return [
+                  record.name == record.studentId ? '-' : record.name ?? '-',
                   record.studentId,
                   '${time.day}/${time.month}/${time.year}',
                   '${time.hour.toString().padLeft(2, '0')}:'
