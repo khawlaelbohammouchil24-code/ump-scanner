@@ -23,7 +23,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   bool hasScanned = false;
   bool attendanceRegistered = false;
 
-  String message = 'Scan your teacher’s QR code';
+  String message = 'Scannez le QR de votre enseignant';
 
   Future<void> scanQr(String? qrData) async {
     if (qrData == null || isProcessing || hasScanned) return;
@@ -31,7 +31,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
     setState(() {
       isProcessing = true;
       hasScanned = true;
-      message = 'Validating QR code...';
+      message = 'Validation en cours…';
     });
 
     try {
@@ -43,7 +43,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
       setState(() {
         isProcessing = false;
         attendanceRegistered = true;
-        message = 'Attendance registered successfully!';
+        message = 'Présence enregistrée !';
       });
     } catch (e) {
       _showMessage(friendly(e));
@@ -69,13 +69,13 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan QR Code'), centerTitle: true),
+      appBar: AppBar(title: const Text('Scanner un QR'), centerTitle: true),
       floatingActionButton: hasScanned && !isProcessing && !attendanceRegistered
           ? FloatingActionButton(
               onPressed: () async {
                 setState(() {
                   hasScanned = false;
-                  message = "Scan again";
+                  message = "Réessayer";
                 });
                 try {
                   await scannerController.start();
@@ -92,6 +92,11 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
             flex: 4,
             child: MobileScanner(
               controller: scannerController,
+              errorBuilder: (context, error) => const Center(
+                child: Text(
+                  'Caméra indisponible. Autorisez la caméra dans les paramètres, puis rouvrez le scanner.',
+                ),
+              ),
               onDetect: (capture) {
                 if (capture.barcodes.isEmpty) return;
 
@@ -111,7 +116,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: Color(0xFF1B2C49),
                   ),
                 ),
               ),
