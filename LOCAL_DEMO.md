@@ -41,3 +41,14 @@ If ports 8080, 9099 or 5001 are occupied, close the other local emulator first. 
 4. Pour la démonstration complète avec téléphone, suivez les étapes USB ci-dessus. Montrez une première présence, puis un refus de doublon. Ouvrez Attendance list & PDF et choisissez Enregistrer au format PDF. Terminez la séance.
 
 Sur Spark, les profils réels et les règles Firestore sont distincts de cette démonstration. Les opérations qui utilisent attendanceApi nécessitent ici les émulateurs. Ne lancez aucune commande de déploiement des fonctions pour la soutenance.
+
+## Android sur Windows
+
+1. Lancez START_DEMO.cmd. Dans Chrome, gardez le nom d’hôte localhost pour que FlutterFire retrouve la session locale après actualisation. Attendez le bandeau LOCAL.
+2. Branchez un téléphone de test avec le débogage USB activé et acceptez la connexion sur le téléphone. Utilisez un appareil sans installation existante de cette application pour préserver les données. Le mode local utilise le même identifiant Android.
+3. Dans un nouveau terminal, vérifiez que la commande adb devices indique device. Depuis le dossier du projet, lancez ANDROID_DEMO.cmd. Si plusieurs téléphones sont connectés, ajoutez le numéro de série après la commande. Le script configure les trois ports sans remplacer une redirection existante et démarre Flutter en mode local.
+4. Connectez le professeur dans Chrome et l’étudiant sur Android. Utilisez uniquement le mot de passe temporaire du terminal. Pour la caméra et le GPS, accordez les autorisations sur le téléphone. À la fin, déconnectez les comptes et utilisez q dans les deux terminaux. Retirez uniquement les redirections créées pour le test, comme indiqué plus haut.
+
+Pour produire uniquement l’APK de démonstration, exécutez `flutter build apk --debug --dart-define=UMP_DEMO=true`. Le fichier se trouve dans `build/app/outputs/flutter-apk/app-debug.apk`. Une installation manuelle nécessite aussi les émulateurs Firebase et les trois redirections USB. Ne publiez pas cet APK de débogage.
+
+**Vérifications effectuées** — Compilation Android API 36, signature APK v2 et identifiant com.example.qr_attendance. Sur Chrome avec localhost, les deux comptes temporaires ont ouvert leur tableau de bord, affiché le cours G1, conservé la session après actualisation et pu se déconnecter. Le démarrage sur Android et les capteurs restent à vérifier sur un appareil.
