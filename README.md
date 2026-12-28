@@ -1,84 +1,29 @@
-# ump-scanner
-Application mobile de gestion des présences par QR Code et géolocalisation, développée avec Flutter et Firebase.
-# UMP SCANNER
+# UMP Scanner
 
-### Présence par QR Code et géolocalisation
+UMP Scanner lets university teachers open attendance sessions and students check in with a rotating QR and a precise GPS fix. A trusted local Wi-Fi network can host the entire class demo without deploying Cloud Functions.
 
-Projet universitaire de développement mobile réalisé dans le cadre de la formation Informatique Appliquée à l'Université Mohammed Premier.
+## Start here
 
-## Description du projet
-
-UMP SCANNER est une application mobile visant à digitaliser et à simplifier la gestion des présences des étudiants grâce à l'utilisation de QR Codes temporaires et à la vérification de la géolocalisation.
-
-## Fonctionnalités prévues
-
-### Espace étudiant
-
-- Authentification
-- Scan du QR Code de présence
-- Vérification de la géolocalisation
-- Confirmation de présence
-- Consultation de l'historique des présences
-
-### Espace enseignant
-
-- Authentification
-- Gestion des séances
-- Génération de QR Codes temporaires
-- Consultation des présences
-- Exportation des listes au format PDF
-
-## Technologies envisagées
-
-- Flutter & Dart
-- Firebase Authentication
-- Cloud Firestore
-- Mobile Scanner
-- QR Flutter
-- Geolocator
-- Provider
-- Go Router
-- PDF & Printing
-- Git & GitHub
+1. Install Flutter with Dart 3.13.5 or a compatible newer 3.x release, Android SDK, Node 22 and Java 21 or newer. Run `flutter doctor -v`.
+2. Check out `integration-final`. Run `flutter pub get` in the repository root. On Windows, set `$env:FLUTTER_WINDOWS='false'` in the current PowerShell if you only target Android and desktop symlinks are unavailable.
+3. Follow [the two-phone guide](WIFI_DEMO.md). For localhost or USB see [LOCAL_DEMO.md](LOCAL_DEMO.md). For a separate live installation see [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Never commit local Firebase configuration, service account files or keys.
+4. Run `flutter analyze`, `flutter test` and the [backend checks](TEST_REPORT.md). Read the [French presentation](PRESENTATION_DEMO.md).
 
 ## Architecture
 
-- Presentation Layer
-- Domain Layer
-- Data Layer
+- Flutter starts at `lib/main.dart`. Firebase Auth restores sessions. AuthGate reads the UID's Firestore profile. Role selection controls the login form. Only the trusted profile selects an authorized dashboard.
+- `lib/interface.dart` and its parts contain onboarding, navigation, profile, QR settings, shared controls and the original campus painting. The theme and logo live in `lib/brand.dart` and `assets/images`.
+- `lib/teacher.dart` and `lib/features` handle course management, dynamic QR display, camera capture, geolocator, real-time Firestore history and PDF printing. Students see actual recorded attendance counts. Absences and percentages require a complete schedule and roster.
+- `functions/index.js` processes authenticated callable requests in transactions. A teacher selects an assigned group through a course. The session has its own deadline. Each QR expires after at most 15 seconds. The backend checks identity, role, group, time, token, reported accuracy and distance, then creates one record per session and UID. Firestore rules deny direct writes. The profile operation updates only the name.
+- `demo/` seeds temporary accounts. The Wi-Fi relay forwards three selected ports to the loopback emulators. Normal builds use the production configuration. The demo flag selects demo-ump.
 
-## Équipe de développement
+## Branches and contributors
 
-| Membre | Responsabilités |
-|---|---|
-| Elbohammouchi Khawla | Coordination, Firebase, authentification, base de données et intégration |
-| Mohammad Amine Souna | Espace enseignant, gestion des séances et génération des QR Codes |
-| Aya El mir | Espace étudiant, scan des QR Codes et géolocalisation |
+| Branch | Contribution |
+| --- | --- |
+| main | Aya’s QR, location, attendance and PDF implementation |
+| firebase-backend | Khawla’s Firebase services, rules and demo tooling |
+| frontend-amine | Mohammad Amine’s standalone design and Flutter screens |
+| integration-final | Khawla’s integration for team review |
 
-## Encadrement
-
-**Encadrant :** Pr. Aissa Kerkour El Miad
-
-**Université :** Université Mohammed Premier
-
-**Module :** Développement Mobile
-
-**Année universitaire :** 2026-2027
-
-## État du projet
-
-En phase de conception et de validation.
-
-Le développement débutera après validation de la proposition et des choix techniques par l'encadrant.
-
-## 📄 Project Documentation
-
-[View the Cahier des Charges](docs/CAHIER%20DES%20CHARGES.pdf)
-
-## Integration Firebase · firebase-backend
-
-The design-stage status above describes the original proposal. This branch connects the screens to Firebase. Start with [Firebase setup and demo](FIREBASE_SETUP.md), then see [backend explanation and schema](BACKEND_EXPLANATION.md) and [integration report](PULL_REQUEST.md). Deployment and physical-device checks remain necessary.
-
-### Rehearse without billing
-
-See [Local demo](LOCAL_DEMO.md) for the Windows launcher, disposable teacher and student profiles and an automated server check. The emulator mode requires an explicit UMP_DEMO flag. Ordinary builds continue to use your Firebase configuration.
+See [team contributions](TEAM_CONTRIBUTIONS.md). The integration retains the backend SDK baseline and uses the existing material_ui package. The original prototype's SDK declaration stays on its source branch.
