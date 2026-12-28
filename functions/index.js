@@ -36,6 +36,12 @@ exports.attendanceApi = onCall(async ({ auth, data }) => {
         tx.create(user, { role: "student", group: "", created: stamp() });
       return {};
     }
+    if (op === "profile") {
+      check(["student", "teacher"].includes(profile?.role), "Account not authorized.", "permission-denied");
+      check(typeof data.name === "string" && data.name.trim() && data.name.length <= 80 && !/[\x00-\x1f]/.test(data.name), "Invalid name.");
+      tx.update(user, { name: data.name.trim() });
+      return {};
+    }
     authorize(profile, op === "scan" ? "student" : "teacher");
     if (op === "course") {
       const group = label(data.group);

@@ -11,6 +11,7 @@ class QrValidationService {
     await api('scan', {
       'id': parts.first,
       'value': parts.last,
+      'accuracy': position.accuracy,
       'lat': position.latitude,
       'lng': position.longitude,
     });

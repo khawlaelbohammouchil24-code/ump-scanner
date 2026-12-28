@@ -8,6 +8,7 @@ class QrSessionService {
       'id': course,
       'minutes': minutes,
       'radius': radius,
+      'accuracy': position.accuracy,
       'lat': position.latitude,
       'lng': position.longitude,
     });

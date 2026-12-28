@@ -6,7 +6,8 @@ function check(ok, message, code = "failed-precondition") {
 function authorize(profile, role) {
   check(profile?.role === role, "Account not authorized.", "permission-denied");
 }
-function coordinates({ lat, lng }) {
+function coordinates({ lat, lng, accuracy }) {
+  check(Number.isFinite(accuracy) && accuracy > 0 && accuracy <= 50, "GPS accuracy insufficient.");
   check(
     Number.isFinite(lat) &&
       Math.abs(lat) <= 90 &&

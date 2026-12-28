@@ -46,6 +46,10 @@ test("cross-device workflow, concurrent scans and Firestore permissions", async 
   const teacher = env.authenticatedContext("t").firestore();
   const other = env.authenticatedContext("other").firestore();
   const student = env.authenticatedContext("s").firestore();
+  await call("s", "profile", { name: "Camille", role: "teacher", group: "B" });
+  const updated = (await getDoc(doc(student, "users/s"))).data();
+  assert.deepEqual(updated, { role: "student", group: "A", name: "Camille" });
+  await assert.rejects(call("s", "profile", { name: " " }));
   await assertFails(setDoc(doc(student, "users/s"), { role: "teacher" }));
   await assertFails(setDoc(doc(student, "sessions/x"), { active: true }));
   await assertFails(
@@ -55,7 +59,7 @@ test("cross-device workflow, concurrent scans and Firestore permissions", async 
   const courses = await getDocs(
     query(collection(student, "courses"), where("group", "==", "A")),
   );
-  const pos = { lat: 34, lng: -1 };
+  const pos = { accuracy: 5, lat: 34, lng: -1 };
   const { id } = await call("t", "start", {
     id: courses.docs[0].id,
     ...pos,

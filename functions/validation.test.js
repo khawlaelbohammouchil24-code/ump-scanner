@@ -15,7 +15,7 @@ const scan = (data = {}, s = {}, p = {}, duplicate = false, now = 100) =>
     { ...student, ...p },
     { ...session, ...s },
     { value: "qr", until: 150 },
-    { value: "qr", lat: 0, lng: 0, ...data },
+    { value: "qr", lat: 0, lng: 0, accuracy: 5, ...data },
     duplicate,
     now,
   );
@@ -25,6 +25,9 @@ test("missing profile fails closed", () =>
   assert.throws(() => authorize(undefined, "student")));
 test("inside 100 m", () => scan({ lat: 0.0008 }));
 for (const [name, params] of Object.entries({
+  inaccurate: [{ accuracy: 51 }],
+  missingAccuracy: [{ accuracy: undefined }],
+  zeroAccuracy: [{ accuracy: 0 }],
   outside: [{ lat: 0.001 }],
   malformed: [{ lat: NaN }],
   wrongToken: [{ value: "x" }],
