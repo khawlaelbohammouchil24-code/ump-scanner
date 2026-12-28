@@ -1,3 +1,5 @@
+import 'brand.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,11 +36,8 @@ class QRAttendanceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'QR Attendance',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      title: 'UMP Scanner',
+      theme: umpTheme,
       builder: (context, child) => localDemo
           ? Banner(
               message: 'LOCAL',
