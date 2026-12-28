@@ -12,6 +12,8 @@ void main() {
           (index) => AttendanceRecord(
             studentId: 'student-$index',
             name: 'Demo $index',
+            module: 'Mobile',
+            group: 'G1',
             sessionId: 'mobile',
             attendanceTime: DateTime(2026, 10, 1, 9, 5),
           ),

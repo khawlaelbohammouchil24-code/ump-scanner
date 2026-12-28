@@ -28,7 +28,7 @@ class AttendanceListScreen extends StatelessWidget {
         if (s.hasError) {
           return const Scaffold(
             body: Center(
-              child: Text('Cannot load attendance. Check your connection.'),
+              child: Text('Chargement impossible. Vérifiez la connexion.'),
             ),
           );
         }
@@ -36,13 +36,13 @@ class AttendanceListScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Attendance List'),
+            title: const Text('Présences'),
             centerTitle: true,
             actions: [
               IconButton(
                 onPressed: records.isEmpty ? null : () => exportPdf(records),
                 icon: const Icon(Icons.picture_as_pdf),
-                tooltip: 'Export PDF',
+                tooltip: 'Exporter en PDF',
               ),
             ],
           ),
@@ -53,7 +53,7 @@ class AttendanceListScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Total students: ${records.length}',
+                        'Étudiants: ${records.length}',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -62,9 +62,7 @@ class AttendanceListScreen extends StatelessWidget {
                     ),
                     Expanded(
                       child: records.isEmpty
-                          ? const Center(
-                              child: Text('No attendance records yet.'),
-                            )
+                          ? const Center(child: Text('Aucune présence.'))
                           : ListView.builder(
                               itemCount: records.length,
                               itemBuilder: (context, index) {
@@ -73,7 +71,7 @@ class AttendanceListScreen extends StatelessWidget {
                                 return ListTile(
                                   leading: const Icon(
                                     Icons.person,
-                                    color: Colors.blue,
+                                    color: Color(0xFF1B2C49),
                                   ),
                                   title: Text(record.name ?? record.studentId),
                                   subtitle: Text(

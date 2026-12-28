@@ -28,6 +28,10 @@ class AttendancePdfService {
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 10),
+          if (records.isNotEmpty)
+            pw.Text(
+              "Module: ${records.first.module} / Groupe: ${records.first.group}",
+            ),
           pw.Text('Session ID: $sessionId'),
           pw.Text('Total students: ${records.length}'),
           pw.SizedBox(height: 20),

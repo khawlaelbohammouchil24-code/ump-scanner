@@ -13,6 +13,8 @@ class AttendanceService {
         (s) => [
           for (final d in s.docs)
             AttendanceRecord(
+              module: d['module'],
+              group: d['group'],
               studentId: d['student'],
               name: d.data()['name'],
               sessionId: sessionId,
