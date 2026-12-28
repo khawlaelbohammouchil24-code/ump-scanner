@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:http/http.dart' as http;
 import 'package:firebase_core/firebase_core.dart' show FirebaseApp;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -25,6 +30,39 @@ Future<void> connectBackend(FirebaseApp app) async {
 }
 
 Future<Data> api(String op, [Data args = const {}]) async {
+  // Android's callable SDK tries Firebase Installations with a synthetic
+  // demo key. Keep emulator requests on USB loopback using the callable
+  // protocol and the signed-in emulator user's ID token.
+  if (localDemo && !kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    final user = account.currentUser;
+    if (user == null || account.app.options.projectId != 'demo-ump') {
+      throw Exception('Sign in to the local demo first.');
+    }
+    final token = await user.getIdToken();
+    if (token == null) throw Exception('Sign in again.');
+    final request =
+        http.Request(
+            'POST',
+            Uri.parse(
+              'http://127.0.0.1:5001/demo-ump/us-central1/attendanceApi',
+            ),
+          )
+          ..followRedirects = false
+          ..headers['Content-Type'] = 'application/json'
+          ..headers['Authorization'] = 'Bearer $token'
+          ..body = jsonEncode({
+            'data': {'op': op, ...args},
+          });
+    final response = await request
+        .send()
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 30));
+    final body = jsonDecode(response.body) as Data;
+    if (response.statusCode != 200 || body['result'] is! Map) {
+      throw Exception(body['error']?['message'] ?? 'Local request failed.');
+    }
+    return Data.from(body['result'] as Map);
+  }
   final result = await functions.httpsCallable('attendanceApi').call({
     'op': op,
     ...args,
