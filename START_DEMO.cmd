@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "FLUTTER_WINDOWS=false"
 set "FUNCTIONS_DISCOVERY_TIMEOUT=90"
 set "npm_config_prefer_offline=true"
 cd /d "%~dp0"

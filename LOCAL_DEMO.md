@@ -2,7 +2,7 @@
 
 This optional mode runs the existing Flutter screens against the Firebase Emulator Suite. It uses a disposable demo-ump project, separate accounts, the same callable function and the repository’s Firestore rules. It does not need a billing account, a live Firebase login or google-services.json for Chrome. Never enter real passwords into the demo.
 
-1. Open the firebase-backend checkout in File Explorer. Keep the old folder with your Android configuration. Use a trusted computer with Flutter, Chrome, Node.js 22 or 24, Java 21 and an internet connection for first-time downloads. The launcher also checks Android Studio’s bundled Java if java is missing from PATH.
+1. For two wireless phones see [WIFI_DEMO.md](WIFI_DEMO.md). For USB open the integration-final checkout in File Explorer. Keep the old folder with your Android configuration. Use a trusted computer with Flutter, Chrome, Node.js 22 or 24, Java 21 and an internet connection for first-time downloads. The launcher also checks Android Studio’s bundled Java if java is missing from PATH.
 2. Double-click START_DEMO.cmd. Leave the terminal open. It installs dependencies and launches Auth, Firestore and Functions locally. The first run can take several minutes. Wait for the temporary password and Chrome. The LOCAL ribbon identifies the isolated app.
 3. Sign in as teacher@example.com with that temporary password. Choose Developpement mobile / G1. Grant precise location access, set a session duration and radius, then start. Leave the QR visible.
 4. On a second device use student@example.com with the same temporary password. Allow camera and location, scan a fresh QR and check history. Open the teacher list, verify the count and print the PDF. Stop the session. Press q in the original Flutter terminal to shut down. Data and credentials are temporary.
@@ -17,7 +17,7 @@ adb reverse tcp:8080 tcp:8080
 adb reverse tcp:5001 tcp:5001
 ~~~
 
-For native Android, copy your existing google-services.json into android/app in this new folder. The Gradle plugin needs it to build. The demo uses a separate Firebase app. Run flutter devices and then flutter run -d DEVICE_ID --dart-define=UMP_DEMO=true from the new folder. Use a debug build. Remove the forwards after the demo with adb reverse --remove tcp:PORT for each port.
+The debug demo skips the Google Services plugin and requires no production JSON. The demo uses a separate Firebase app. Run flutter devices and then flutter run -d DEVICE_ID --dart-define=UMP_DEMO=true from the new folder. Use a debug build. Remove the forwards after the demo with adb reverse --remove tcp:PORT for each port.
 
 If the laptop cannot get a fix accurate to 50 m, use a second connected Android phone for the teacher with the same forwards. The real scanner needs a camera and two screens. On a single machine, you can review both dashboards by signing out and switching accounts. The automated check below exercises attendance without hardware.
 
@@ -51,4 +51,4 @@ Sur Spark, les profils réels et les règles Firestore sont distincts de cette d
 
 Pour produire uniquement l’APK de démonstration, exécutez `flutter build apk --debug --dart-define=UMP_DEMO=true`. Le fichier se trouve dans `build/app/outputs/flutter-apk/app-debug.apk`. Une installation manuelle nécessite aussi les émulateurs Firebase et les trois redirections USB. Ne publiez pas cet APK de débogage.
 
-**Vérifications effectuées** — Compilation Android API 36, signature APK v2 et identifiant com.example.qr_attendance. Sur Chrome avec localhost, les deux comptes temporaires ont ouvert leur tableau de bord, affiché le cours G1, conservé la session après actualisation et pu se déconnecter. Le démarrage sur Android et les capteurs restent à vérifier sur un appareil.
+**Vérifications historiques de la branche backend avant intégration** — Compilation Android API 36, signature APK v2 et identifiant com.example.qr_attendance. Sur Chrome avec localhost, les deux comptes temporaires ont ouvert leur tableau de bord, affiché le cours G1, conservé la session après actualisation et pu se déconnecter. Le démarrage sur Android et les capteurs restent à vérifier sur un appareil.

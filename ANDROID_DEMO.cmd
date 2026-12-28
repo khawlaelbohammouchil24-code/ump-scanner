@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "FLUTTER_WINDOWS=false"
 cd /d "%~dp0"
 if defined ANDROID_HOME set "PATH=%ANDROID_HOME%\platform-tools;%PATH%"
 where adb >nul 2>&1 || goto missing

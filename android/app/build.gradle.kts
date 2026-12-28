@@ -1,9 +1,16 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services") apply false
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Synthetic Firebase app in the debug demo needs no production credentials.
+val demo = (project.findProperty("dart-defines") as? String).orEmpty().split(",")
+    .any { String(Base64.getDecoder().decode(it)) == "UMP_DEMO=true" }
+if (!demo) apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "com.example.qr_attendance"
