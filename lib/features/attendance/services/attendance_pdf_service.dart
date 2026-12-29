@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
@@ -5,6 +7,14 @@ import '../../../shared/models/attendance_record.dart';
 
 class AttendancePdfService {
   Future<void> exportAttendance({
+    required String sessionId,
+    required List<AttendanceRecord> records,
+  }) async {
+    final bytes = await buildReport(sessionId: sessionId, records: records);
+    await Printing.layoutPdf(onLayout: (_) async => bytes);
+  }
+
+  Future<Uint8List> buildReport({
     required String sessionId,
     required List<AttendanceRecord> records,
   }) async {
@@ -18,6 +28,10 @@ class AttendancePdfService {
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 10),
+          if (records.isNotEmpty)
+            pw.Text(
+              "Module: ${records.first.module} / Groupe: ${records.first.group}",
+            ),
           pw.Text('Session ID: $sessionId'),
           pw.Text('Total students: ${records.length}'),
           pw.SizedBox(height: 20),
@@ -25,11 +39,17 @@ class AttendancePdfService {
             pw.Text('No attendance records available.')
           else
             pw.TableHelper.fromTextArray(
-              headers: ['Student ID', 'Attendance Date', 'Attendance Time'],
+              headers: [
+                'Student',
+                'Student ID',
+                'Attendance Date',
+                'Attendance Time',
+              ],
               data: records.map((record) {
                 final time = record.attendanceTime;
 
                 return [
+                  record.name == record.studentId ? '-' : record.name ?? '-',
                   record.studentId,
                   '${time.day}/${time.month}/${time.year}',
                   '${time.hour.toString().padLeft(2, '0')}:'
@@ -41,6 +61,6 @@ class AttendancePdfService {
       ),
     );
 
-    await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+    return pdf.save();
   }
 }
