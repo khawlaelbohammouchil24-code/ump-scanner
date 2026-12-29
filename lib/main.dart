@@ -11,7 +11,10 @@ import 'package:firebase_core/firebase_core.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final app = localDemo
-      ? await Firebase.initializeApp(demoProjectId: 'demo-ump')
+      ? await Firebase.initializeApp(
+          name: defaultFirebaseAppName,
+          demoProjectId: 'demo-ump',
+        )
       : await Firebase.initializeApp(
           options: kIsWeb
               ? const FirebaseOptions(
