@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  Université Mohammed Premier — Informatique appliquée, S3<br>
+  Université Mohammed Premier — Informatique appliquée, S5<br>
   Module : Développement mobile — Année universitaire 2026–2027
 </p>
 
