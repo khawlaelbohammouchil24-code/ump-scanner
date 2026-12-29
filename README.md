@@ -52,8 +52,8 @@ UMP SCANNER est une application mobile visant à digitaliser et à simplifier la
 | Membre | Responsabilités |
 |---|---|
 | Elbohammouchi Khawla | Coordination, Firebase, authentification, base de données et intégration |
-| Mohammad Amine Souna | Espace enseignant, gestion des séances et génération des QR Codes |
-| Aya El mir | Espace étudiant, scan des QR Codes et géolocalisation |
+| Mohammad Amine Souna | Espace enseignant, Espace étudiant, Interfaces grapiques |
+| Aya El mir | génération des QR Codes, scan des QR Codes et géolocalisation, pdf export |
 
 ## Encadrement
 
