@@ -74,4 +74,5 @@ Le développement débutera après validation de la proposition et des choix tec
 ## 📄 Project Documentation
 
 [View the Cahier des Charges](docs/CAHIER%20DES%20CHARGES.pdf)
+
 [Rapport technique](docs/rapport-technique.pdf)
