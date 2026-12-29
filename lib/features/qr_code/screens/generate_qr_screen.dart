@@ -1,13 +1,24 @@
+import '../../../backend.dart';
+import '../../attendance/screens/attendance_list_screen.dart';
+import '../../attendance/services/attendance_service.dart';
+import '../../../brand.dart';
+
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../services/qr_session_service.dart';
 import '../services/qr_session_manager.dart';
 
 class GenerateQrScreen extends StatefulWidget {
-  const GenerateQrScreen({super.key});
+  final String course;
+  final String session;
+  const GenerateQrScreen({
+    super.key,
+    required this.course,
+    required this.session,
+  });
 
   @override
   State<GenerateQrScreen> createState() => _GenerateQrScreenState();
@@ -19,59 +30,88 @@ class _GenerateQrScreenState extends State<GenerateQrScreen> {
   Timer? displayTimer;
 
   String? qrData;
-  bool isSessionActive = false;
 
   int remainingSeconds = 15;
   Duration sessionDuration = Duration.zero;
 
-  void startSession() {
-    qrSessionService.startSession(
-      onNewQr: (token) {
-        if (!mounted) return;
+  String? session;
 
-        setState(() {
-          qrData = token;
-          remainingSeconds = 15;
-        });
-      },
-    );
-
-    setState(() {
-      isSessionActive = true;
-      sessionDuration = Duration.zero;
-    });
-
-    displayTimer?.cancel();
-
-    displayTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (!mounted || !isSessionActive) return;
-
-      final startedAt = qrSessionService.sessionStartedAt;
-      final generatedAt = qrSessionService.qrGeneratedAt;
-
-      if (startedAt == null || generatedAt == null) return;
-
-      final now = DateTime.now();
-
-      setState(() {
-        sessionDuration = now.difference(startedAt);
-
-        final elapsed = now.difference(generatedAt).inMilliseconds;
-        remainingSeconds = (15 - (elapsed / 1000).ceil()).clamp(0, 15);
-      });
-    });
+  bool busy = false, refreshing = false;
+  Timer? renewal;
+  @override
+  void initState() {
+    super.initState();
+    session = widget.session;
+    if (session != null) refresh();
   }
 
-  void endSession() {
-    qrSessionService.endSession();
+  Future<void> refresh() async {
+    final id = session;
+    if (!mounted || id == null || refreshing) return;
+    refreshing = true;
+    renewal?.cancel();
     displayTimer?.cancel();
+    setState(() => qrData = null);
+    final clock = Stopwatch()..start();
+    try {
+      final result = await qrSessionService.refresh(id);
+      if (!mounted || session != id) return;
+      final ttl = result['ttl'] as int;
+      final age = result['elapsed'] as int;
+      void tick() {
+        setState(() {
+          qrData = result['qr'];
+          remainingSeconds = ((ttl - clock.elapsedMilliseconds) / 1000)
+              .ceil()
+              .clamp(0, 15);
+          sessionDuration = Duration(
+            milliseconds: age + clock.elapsedMilliseconds,
+          );
+        });
+      }
 
-    setState(() {
-      isSessionActive = false;
-      qrData = null;
-      remainingSeconds = 15;
-      sessionDuration = Duration.zero;
-    });
+      displayTimer?.cancel();
+      tick();
+      displayTimer = Timer.periodic(
+        const Duration(milliseconds: 250),
+        (_) => tick(),
+      );
+      renewal = Timer(
+        Duration(
+          milliseconds: (ttl - clock.elapsedMilliseconds ~/ 2).clamp(
+            200,
+            15000,
+          ),
+        ),
+        () {
+          displayTimer?.cancel();
+          refresh();
+        },
+      );
+    } catch (e) {
+      if (mounted && session == id) notice(context, e);
+    } finally {
+      if (mounted) setState(() => refreshing = false);
+    }
+  }
+
+  Future<void> endSession() async {
+    setState(() => busy = true);
+    try {
+      await qrSessionService.endSession(session!);
+      if (!mounted) return;
+      renewal?.cancel();
+      displayTimer?.cancel();
+      setState(() {
+        session = null;
+        qrData = null;
+      });
+      Navigator.pop(context);
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   String formatDuration(Duration duration) {
@@ -85,95 +125,102 @@ class _GenerateQrScreenState extends State<GenerateQrScreen> {
   @override
   void dispose() {
     displayTimer?.cancel();
-    qrSessionService.dispose();
+    renewal?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('QR Attendance'), centerTitle: true),
+      appBar: AppBar(title: const Text('QR de présence'), centerTitle: true),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.qr_code_2, size: 55, color: Colors.blue),
+              const Icon(Icons.qr_code_2, size: 55, color: navy),
               const SizedBox(height: 12),
               const Text(
-                'Teacher Session',
+                'Séance enseignant',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 25),
 
-              if (isSessionActive && qrData != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.blue.shade200),
+              if (busy) const LinearProgressIndicator(),
+              if (session != null) ...[
+                TextButton.icon(
+                  icon: const Icon(Icons.people),
+                  label: const Text('Présences et PDF'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AttendanceListScreen(
+                        sessionId: widget.session,
+                        attendanceService: AttendanceService(),
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      QrImageView(
-                        data: qrData!,
-                        version: QrVersions.auto,
-                        size: 220,
-                      ),
-                      const SizedBox(height: 15),
-                      const Text(
-                        'Scan this QR code to register attendance',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'New QR code in: $remainingSeconds seconds',
-                        style: const TextStyle(
-                          color: Colors.blue,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                ),
+                if (qrData == null)
+                  TextButton(
+                    onPressed: busy || refreshing ? null : refresh,
+                    child: Text(
+                      refreshing ? 'Chargement…' : 'Actualiser le QR',
+                    ),
+                  )
+                else ...[
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: peach),
+                    ),
+                    child: Column(
+                      children: [
+                        QrImageView(
+                          data: qrData!,
+                          version: QrVersions.auto,
+                          size: 220,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 15),
+                        const Text(
+                          'Scannez pour valider votre présence',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Nouveau QR dans $remainingSeconds s',
+                          style: const TextStyle(
+                            color: navy,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 25),
-                Text(
-                  'Session duration: ${formatDuration(sessionDuration)}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 25),
+                  Text(
+                    'Temps écoulé : ${formatDuration(sessionDuration)}',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 25),
+                  const SizedBox(height: 25),
+                ],
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: endSession,
+                    onPressed: busy ? null : endSession,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.all(16),
                     ),
-                    child: const Text('End Session'),
-                  ),
-                ),
-              ] else ...[
-                const Text('No active session', style: TextStyle(fontSize: 18)),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: startSession,
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Start Session'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.all(16),
-                    ),
+                    child: const Text('Terminer la séance'),
                   ),
                 ),
               ],

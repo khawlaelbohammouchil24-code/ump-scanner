@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import '../../../backend.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../services/location_service.dart';
 import '../services/qr_validation_service.dart';
-import '../services/qr_session_manager.dart';
-import '../../attendance/services/attendance_service.dart';
-import '../services/classroom_location_config.dart';
 
 class ScanQrScreen extends StatefulWidget {
   const ScanQrScreen({super.key});
@@ -19,20 +18,12 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
 
   final LocationService locationService = LocationService();
 
-  final QrValidationService qrValidationService = QrValidationService(
-    QrSessionManager.instance,
-  );
-
-  final AttendanceService attendanceService = AttendanceService();
-
+  final qrValidationService = QrValidationService();
   bool isProcessing = false;
   bool hasScanned = false;
   bool attendanceRegistered = false;
 
-  String message = 'Scan your teacher’s QR code';
-
-  // Temporary ID until authentication is integrated.
-  static const String studentId = 'student_001';
+  String message = 'Scannez le QR de votre enseignant';
 
   Future<void> scanQr(String? qrData) async {
     if (qrData == null || isProcessing || hasScanned) return;
@@ -40,71 +31,22 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
     setState(() {
       isProcessing = true;
       hasScanned = true;
-      message = 'Validating QR code...';
+      message = 'Validation en cours…';
     });
 
     try {
       await scannerController.stop();
 
-      // 1. Validate the QR code.
-      final isQrValid = qrValidationService.isQrValid(qrData);
-
-      if (!isQrValid) {
-        _showMessage('QR code expired or invalid. Scan again.');
-        return;
-      }
-
-      // 2. Extract the session ID.
-      final sessionId = qrData.split(':').first;
-
-      if (sessionId.isEmpty) {
-        _showMessage('Invalid session ID. Scan again.');
-        return;
-      }
-
+      await qrValidationService.register(qrData, locationService);
       if (!mounted) return;
 
       setState(() {
-        message = 'Checking your location...';
+        isProcessing = false;
+        attendanceRegistered = true;
+        message = 'Présence enregistrée !';
       });
-
-      // 3. Get the student's location.
-      final position = await locationService.getCurrentLocation();
-
-      // 4. Check the classroom distance.
-      final isNearby = locationService.isWithinClassroom(
-        studentPosition: position,
-        classroomLatitude: ClassroomLocationConfig.latitude,
-        classroomLongitude: ClassroomLocationConfig.longitude,
-        allowedRadius: ClassroomLocationConfig.allowedRadius,
-      );
-      if (!isNearby) {
-        _showMessage('You are too far from the classroom.');
-        return;
-      }
-
-      // 5. Register attendance.
-      final registered = attendanceService.registerAttendance(
-        studentId: studentId,
-        sessionId: sessionId,
-      );
-
-      if (registered) {
-        if (!mounted) return;
-
-        setState(() {
-          isProcessing = false;
-          attendanceRegistered = true;
-          message = 'Attendance registered successfully!';
-        });
-
-        // Keep the scanner stopped after successful registration.
-        return;
-      }
-
-      _showMessage('You have already registered attendance.');
     } catch (e) {
-      _showMessage('Error: $e');
+      _showMessage(friendly(e));
     }
   }
 
@@ -113,11 +55,9 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
 
     setState(() {
       isProcessing = false;
-      hasScanned = false;
+      hasScanned = true;
       message = newMessage;
     });
-
-    scannerController.start();
   }
 
   @override
@@ -129,13 +69,34 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan QR Code'), centerTitle: true),
+      appBar: AppBar(title: const Text('Scanner un QR'), centerTitle: true),
+      floatingActionButton: hasScanned && !isProcessing && !attendanceRegistered
+          ? FloatingActionButton(
+              onPressed: () async {
+                setState(() {
+                  hasScanned = false;
+                  message = "Réessayer";
+                });
+                try {
+                  await scannerController.start();
+                } catch (e) {
+                  _showMessage(friendly(e));
+                }
+              },
+              child: const Icon(Icons.refresh),
+            )
+          : null,
       body: Column(
         children: [
           Expanded(
             flex: 4,
             child: MobileScanner(
               controller: scannerController,
+              errorBuilder: (context, error) => const Center(
+                child: Text(
+                  'Caméra indisponible. Autorisez la caméra dans les paramètres, puis rouvrez le scanner.',
+                ),
+              ),
               onDetect: (capture) {
                 if (capture.barcodes.isEmpty) return;
 
@@ -145,7 +106,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
             ),
           ),
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -155,7 +116,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: Color(0xFF1B2C49),
                   ),
                 ),
               ),

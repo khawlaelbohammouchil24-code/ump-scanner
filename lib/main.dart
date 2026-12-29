@@ -1,8 +1,34 @@
-import 'package:flutter/material.dart';
+import 'brand.dart';
 
-import 'features/qr_code/screens/generate_qr_screen.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() {
+import 'auth.dart';
+import 'backend.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final app = localDemo
+      ? await Firebase.initializeApp(
+          name: defaultFirebaseAppName,
+          demoProjectId: 'demo-ump',
+        )
+      : await Firebase.initializeApp(
+          options: kIsWeb
+              ? const FirebaseOptions(
+                  apiKey: String.fromEnvironment('apiKey'),
+                  appId: String.fromEnvironment('appId'),
+                  messagingSenderId: String.fromEnvironment(
+                    'messagingSenderId',
+                  ),
+                  projectId: String.fromEnvironment('projectId'),
+                  authDomain: String.fromEnvironment('authDomain'),
+                )
+              : null,
+        );
+  await connectBackend(app);
   runApp(const QRAttendanceApp());
 }
 
@@ -13,12 +39,16 @@ class QRAttendanceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'QR Attendance',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
-      home: const GenerateQrScreen(),
+      title: 'UMP Scanner',
+      theme: umpTheme,
+      builder: (context, child) => localDemo
+          ? Banner(
+              message: 'LOCAL',
+              location: BannerLocation.topStart,
+              child: child,
+            )
+          : child!,
+      home: const AuthGate(),
     );
   }
 }

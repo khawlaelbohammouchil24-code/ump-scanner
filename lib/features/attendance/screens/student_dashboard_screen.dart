@@ -1,15 +1,22 @@
-import 'package:flutter/material.dart';
+import '../../../backend.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../qr_code/screens/scan_qr_screen.dart';
 import 'attendance_history_screen.dart';
 
 class StudentDashboardScreen extends StatelessWidget {
-  const StudentDashboardScreen({super.key});
+  final String group;
+  const StudentDashboardScreen({super.key, required this.group});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Student Dashboard'), centerTitle: true),
+      appBar: AppBar(
+        actions: [logout()],
+        title: const Text('Student Dashboard'),
+        centerTitle: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -59,19 +66,28 @@ class StudentDashboardScreen extends StatelessWidget {
             const SizedBox(height: 25),
 
             const Text(
-              'My Attendance',
+              'My courses',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 12),
 
             Expanded(
-              child: Center(
-                child: Text(
-                  'No attendance data available yet.',
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
+              child: group.isEmpty
+                  ? const Text('Ask your administrator to assign your group.')
+                  : rows(
+                      db.collection('courses').where('group', isEqualTo: group),
+                      (items) => ListView(
+                        children: [
+                          for (final c in items)
+                            if (c['archived'] == false)
+                              ListTile(
+                                title: Text(c['module']),
+                                subtitle: Text(group),
+                              ),
+                        ],
+                      ),
+                    ),
             ),
           ],
         ),
